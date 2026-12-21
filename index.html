@@ -4,107 +4,173 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MILIAN Flowers — Evidență Bani & Facturi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #f6f4ef;
-      --surface: #ffffff;
-      --surface-soft: #f1efe9;
-      --ink: #16211b;
-      --muted: #5c6861;
-      --line: #e3dfd5;
-      --green: #14532d;
-      --green-soft: #dcfce7;
-      --amber: #b45309;
-      --amber-soft: #fef3c7;
-      --red: #b91c1c;
-      --red-soft: #fee2e2;
-      --dark-pill: #18181b;
-      --accent-orange: #ea580c;
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 16px 14px 90px;
-    }
-    .app { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
-    }
-    .brand { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
-    .sub { font-size: 11px; color: var(--muted); }
-    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-ghost {
-      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-      border-radius: 12px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: default;
-    }
-    .kpi-click { cursor: pointer; }
-    .kpi-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; }
-    .kpi-val { font-size: 22px; font-weight: 800; color: var(--ink); }
-    .kpi-sub { font-size: 12px; color: var(--muted); }
-    .kpi-dark { background: #14281d; color: #fff; border-color: #14281d; }
-    .kpi-dark .kpi-head, .kpi-dark .kpi-sub { color: #c7d7cd; }
-    .kpi-dark .kpi-val { color: #fff; }
-    .toggle-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .toggle-card strong { display: block; font-size: 13px; }
-    .toggle-card span { font-size: 11px; color: var(--muted); }
-    .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; cursor: pointer; transition: .2s;
-    }
-    .slider:before {
-      content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px;
-      background: #fff; border-radius: 50%; transition: .2s;
-    }
-    .switch input:checked + .slider { background: var(--green); }
-    .switch input:checked + .slider:before { transform: translateX(20px); }
-    .seg-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .seg-btn {
-      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-      border-radius: 16px; padding: 12px; font-weight: 700; font-size: 13px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
-    }
-    .seg-btn.active { background: var(--dark-pill); color: #fff; border-color: var(--dark-pill); }
-    .badge-num {
-      background: var(--accent-orange); color: #fff; border-radius: 999px;
-      padding: 2px 8px; font-size: 12px; font-weight: 800;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .card-title { font-size: 15px; font-weight: 800; margin: 0; }
-    .field { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 14px; background: #fff; color: var(--ink); }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-primary {
-      width: 100%; border: 0; border-radius: 13px; padding: 13px; font-size: 14px; font-weight: 700;
-      background: var(--dark-pill); color: #fff; cursor: pointer;
-    }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filter-pill {
-      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
-      border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .filter-pill.active { background: var(--green); color: #fff; border-color: var(--green); }
-    .inv-item {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 14px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .inv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .inv-amt { font-
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm">MF</span>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight">MILIAN Flowers</h1>
+            <p class="text-xs text-slate-500">Evidență Bani, Facturi &amp; Cheltuieli Operaționale · Pregătit pentru 01.01.2027</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="monthFilter" type="month" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white" />
+        <button id="btnEditIncome" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-sm font-semibold">
+          Editează încasări
+        </button>
+        <button id="btnResetDemo" type="button" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-3 py-2 text-sm font-semibold">
+          Reset date demo
+        </button>
+        <button id="btnClearAll" type="button" class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-2 text-sm font-semibold">
+          Golire (01.01.2027)
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Încasări Lună</p>
+        <p id="kpiIncome" class="mt-1 text-2xl font-extrabold text-slate-900">0 lei</p>
+        <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-500">POS + OP + Cash</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Facturi Achitate</p>
+        <p id="kpiPaidInvoices" class="mt-1 text-2xl font-extrabold text-emerald-600">0 lei</p>
+        <p id="kpiUnpaidCount" class="mt-1 text-xs text-amber-600 font-medium">0 neachitate</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cheltuieli Operaționale</p>
+        <p id="kpiExpenses" class="mt-1 text-2xl font-extrabold text-indigo-600">0 lei</p>
+        <p id="kpiExpensesSub" class="mt-1 text-xs text-slate-500">Salarii, contabilitate, combustibil</p>
+      </div>
+      <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">Bani Rămași</p>
+        <p id="kpiRemaining" class="mt-1 text-2xl font-extrabold">0 lei</p>
+        <p id="kpiRemainingFormula" class="mt-1 text-xs text-slate-300">Încasări − Facturi achitate</p>
+      </div>
+    </section>
+
+    <!-- Switches -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
+      <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+        <input id="toggleDeductInvoices" type="checkbox" class="h-4 w-4 accent-slate-900" checked />
+        <span class="text-sm font-medium">Scade facturile achitate din <strong>Bani Rămași</strong></span>
+      </label>
+      <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+        <input id="toggleDeductExpenses" type="checkbox" class="h-4 w-4 accent-indigo-600" checked />
+        <span class="text-sm font-medium">Scade cheltuielile operaționale din <strong>Bani Rămași</strong></span>
+      </label>
+    </section>
+
+    <!-- Main Segmented Buttons (Separated) -->
+    <nav class="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="Secțiuni principale">
+      <button id="tabInvoices" type="button" class="flex items-center justify-between rounded-2xl px-5 py-4 text-left font-bold border transition bg-slate-900 text-white border-slate-900 shadow-sm">
+        <span class="flex items-center gap-2.5">
+          <span>📄</span>
+          <span>Facturi (Intrări &amp; Plăți)</span>
+        </span>
+        <span id="badgeUnpaid" class="inline-flex min-w-6 h-6 items-center justify-center rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold px-2">0</span>
+      </button>
+
+      <button id="tabExpenses" type="button" class="flex items-center justify-between rounded-2xl px-5 py-4 text-left font-bold border transition bg-white text-slate-900 border-slate-200 hover:bg-slate-100 shadow-sm">
+        <span class="flex items-center gap-2.5">
+          <span>🧾</span>
+          <span>Cheltuieli</span>
+        </span>
+        <span id="badgeExpenses" class="inline-flex min-w-6 h-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2">0</span>
+      </button>
+    </nav>
+
+    <!-- FACTURI PANEL -->
+    <section id="panelInvoices" class="space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-base font-bold mb-3">Adaugă factură furnizor</h2>
+        <form id="invoiceForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input id="invSupplier" type="text" required placeholder="Furnizor (ex. Holland Flowers)" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          <input id="invNumber" type="text" required placeholder="Nr. factură (ex. MF-104)" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          <input id="invAmount" type="number" step="0.01" min="0" required placeholder="Sumă (RON)" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          <button type="submit" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-4 py-2.5">+ Adaugă factură</button>
+        </form>
+      </div>
+
+      <div id="invoiceList" class="space-y-3"></div>
+    </section>
+
+    <!-- CHELTUIELI PANEL -->
+    <section id="panelExpenses" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Adaugă cheltuială operațională</h2>
+            <p class="text-xs text-slate-500">Scrie orice tip de cheltuială sau alege o sugestie rapidă.</p>
+          </div>
+          <div id="expensePresets" class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="Salariu" class="preset-btn rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1 text-xs font-semibold">Salariu</button>
+            <button type="button" data-preset="Contabilitate" class="preset-btn rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1 text-xs font-semibold">Contabilitate</button>
+            <button type="button" data-preset="Combustibil" class="preset-btn rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1 text-xs font-semibold">Combustibil</button>
+            <button type="button" data-preset="Chirie" class="preset-btn rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1 text-xs font-semibold">Chirie</button>
+            <button type="button" data-preset="Utilități" class="preset-btn rounded-full border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1 text-xs font-semibold">Utilități</button>
+          </div>
+        </div>
+
+        <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input id="expType" type="text" list="expenseTypeSuggestions" required placeholder="Tip cheltuială (ex. Salariu)" class="lg:col-span-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          <datalist id="expenseTypeSuggestions">
+            <option value="Salariu"></option>
+            <option value="Contabilitate"></option>
+            <option value="Combustibil"></option>
+            <option value="Chirie"></option>
+            <option value="Utilități"></option>
+            <option value="Ambalaje"></option>
+            <option value="Mentenanță"></option>
+          </datalist>
+          <input id="expAmount" type="number" step="0.01" min="0" required placeholder="Sumă (RON)" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          <select id="expMethod" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+            <option value="Cash">Cash</option>
+            <option value="POS">POS</option>
+            <option value="OP">OP</option>
+          </select>
+          <input id="expDate" type="date" required class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white" />
+          <input id="expNote" type="text" placeholder="Notă opțională (ex. Avans / motorină)" class="sm:col-span-2 lg:col-span-4 rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2.5">+ Salvează cheltuiala</button>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-500">Filtrează după metodă:</span>
+          <button type="button" data-filter="ALL" class="exp-filter-btn rounded-lg bg-slate-900 text-white px-3 py-1 text-xs font-semibold">Toate</button>
+          <button type="button" data-filter="Cash" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">Cash</button>
+          <button type="button" data-filter="POS" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">POS</button>
+          <button type="button" data-filter="OP" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">OP</button>
+        </div>
+      </div>
+
+      <div id="expenseList" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- Payment Modal for Invoices -->
+  <div id="payModal" class="fixed inset-0 hidden items-center justify-center bg-slate-950/60 p-4 z-50">
+    <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Confirmă achitarea facturii</h3>
+        <button id="closePayModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p id="payModalInfo" class="text-sm text-slate-600"></p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Metodă de plată</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-method="POS" class="pay-method-btn rounded-xl border border-slate-900 bg-slate-900 text-white

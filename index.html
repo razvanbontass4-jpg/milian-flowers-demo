@@ -16,11 +16,13 @@
   <div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
     <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-      <div class="flex items-center gap-2.5">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm">MF</span>
-        <div>
-          <h1 class="text-xl font-extrabold tracking-tight">MILIAN Flowers</h1>
-          <p class="text-xs text-slate-500">Evidență Bani, Facturi &amp; Cheltuieli Operaționale · Pregătit pentru 01.01.2027</p>
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm">MF</span>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight">MILIAN Flowers</h1>
+            <p class="text-xs text-slate-500">Evidență Bani, Facturi &amp; Cheltuieli Operaționale · Pregătit pentru 01.01.2027</p>
+          </div>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -42,7 +44,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Încasări Lună</p>
         <p id="kpiIncome" class="mt-1 text-2xl font-extrabold text-slate-900">0 lei</p>
-        <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-500">POS: 0 · OP: 0 · Cash: 0</p>
+        <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-500">POS + OP + Cash</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Facturi Achitate</p>
@@ -52,12 +54,12 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cheltuieli Operaționale</p>
         <p id="kpiExpenses" class="mt-1 text-2xl font-extrabold text-indigo-600">0 lei</p>
-        <p class="mt-1 text-xs text-slate-500">Salarii, contabilitate, combustibil</p>
+        <p id="kpiExpensesSub" class="mt-1 text-xs text-slate-500">Salarii, contabilitate, combustibil</p>
       </div>
       <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">Bani Rămași</p>
         <p id="kpiRemaining" class="mt-1 text-2xl font-extrabold">0 lei</p>
-        <p id="kpiRemainingFormula" class="mt-1 text-xs text-slate-300">Încasări − Facturi achitate − Cheltuieli</p>
+        <p id="kpiRemainingFormula" class="mt-1 text-xs text-slate-300">Încasări − Facturi achitate</p>
       </div>
     </section>
 
@@ -145,6 +147,14 @@
           <input id="expNote" type="text" placeholder="Notă opțională (ex. Avans / motorină)" class="sm:col-span-2 lg:col-span-4 rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
           <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2.5">+ Salvează cheltuiala</button>
         </form>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-500">Filtrează după metodă:</span>
+          <button type="button" data-filter="ALL" class="exp-filter-btn rounded-lg bg-slate-900 text-white px-3 py-1 text-xs font-semibold">Toate</button>
+          <button type="button" data-filter="Cash" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">Cash</button>
+          <button type="button" data-filter="POS" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">POS</button>
+          <button type="button" data-filter="OP" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">OP</button>
+        </div>
       </div>
 
       <div id="expenseList" class="space-y-3"></div>
@@ -237,6 +247,7 @@
     let state = loadState();
     let pendingInvoiceId = null;
     let selectedPayMethod = 'POS';
+    let expenseMethodFilter = 'ALL';
 
     function normalizeIncomeEntry(entry) {
       if (typeof entry === 'number') return { pos: entry, op: 0, cash: 0 };
@@ -248,9 +259,9 @@
     }
 
     function loadState() {
-      const hasAny = localStorage.getItem(KEYS.invoices) || localStorage.getItem(KEYS.expenses) || localStorage.getItem(KEYS.income);
+      const hasAny = localStorage.getItem(KEYS.invoices) || localStorage.getItem(KEYS.expenses) || localStorage.getItem(KEYS.income) || localStorage.getItem('milian_income_v1');
       if (!hasAny) return structuredClone(DEMO_DATA);
-      const rawIncome = JSON.parse(localStorage.getItem(KEYS.income) || JSON.stringify(DEMO_DATA.income));
+      const rawIncome = JSON.parse(localStorage.getItem(KEYS.income) || localStorage.getItem('milian_income_v1') || JSON.stringify(DEMO_DATA.income));
       const income = {};
       for (const [k, v] of Object.entries(rawIncome)) income[k] = normalizeIncomeEntry(v);
       return {
@@ -303,7 +314,6 @@
       const month = monthInput.value || '2026-12';
       const inc = normalizeIncomeEntry(state.income[month]);
       const incomeTotal = inc.pos + inc.op + inc.cash;
-
       const monthInvoices = state.invoices.filter(i => i.month === month);
       const monthExpenses = state.expenses.filter(e => e.month === month);
 
@@ -317,7 +327,7 @@
       if (state.settings.deductExpenses) { remaining -= expTotal; parts.push('− Cheltuieli'); }
 
       document.getElementById('kpiIncome').textContent = formatRON(incomeTotal);
-      document.getElementById('kpiIncomeSub').textContent = `POS: ${formatRON(inc.pos)} · OP: ${formatRON(inc.op)} · Cash: ${formatRON(inc.cash)}`;
+      document.getElementById('kpiIncomeSub').textContent = `POS ${formatRON(inc.pos)} · OP ${formatRON(inc.op)} · Cash ${formatRON(inc.cash)}`;
       document.getElementById('kpiPaidInvoices').textContent = formatRON(paidTotal);
       document.getElementById('kpiUnpaidCount').textContent = `${unpaidInvoices.length} neachitate`;
       document.getElementById('kpiExpenses').textContent = formatRON(expTotal);
@@ -330,6 +340,7 @@
       document.getElementById('toggleDeductInvoices').checked = Boolean(state.settings.deductInvoices);
       document.getElementById('toggleDeductExpenses').checked = Boolean(state.settings.deductExpenses);
 
+      // Invoices list
       const invContainer = document.getElementById('invoiceList');
       if (!monthInvoices.length) {
         invContainer.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Nu există facturi pe luna ${escapeHTML(month)}.</div>`;
@@ -358,11 +369,16 @@
         `).join('');
       }
 
+      // Expenses list
+      const visibleExpenses = expenseMethodFilter === 'ALL'
+        ? monthExpenses
+        : monthExpenses.filter(e => e.method === expenseMethodFilter);
+
       const expContainer = document.getElementById('expenseList');
-      if (!monthExpenses.length) {
-        expContainer.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Nu există cheltuieli operaționale pe luna ${escapeHTML(month)}. Adaugă salariu, contabilitate, combustibil sau orice alt tip.</div>`;
+      if (!visibleExpenses.length) {
+        expContainer.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Nu există cheltuieli operaționale pe luna ${escapeHTML(month)}${expenseMethodFilter !== 'ALL' ? ` (${escapeHTML(expenseMethodFilter)})` : ''}.</div>`;
       } else {
-        expContainer.innerHTML = monthExpenses.map(exp => `
+        expContainer.innerHTML = visibleExpenses.map(exp => `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div class="space-y-0.5">
               <div class="flex items-center gap-2 flex-wrap">
@@ -373,6 +389,7 @@
             </div>
             <div class="flex items-center gap-3">
               <span class="text-base font-extrabold text-slate-900">${formatRON(exp.amount)}</span>
+              <button type="button" onclick="editExpense('${exp.id}')" class="rounded-xl border border-slate-200 hover:bg-slate-100 px-2.5 py-2 text-xs font-semibold">Editează</button>
               <button type="button" onclick="deleteExpense('${exp.id}')" class="rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-2 text-xs font-semibold">Șterge</button>
             </div>
           </div>
@@ -439,6 +456,23 @@
 
     window.deleteInvoice = function(id) {
       state.invoices = state.invoices.filter(i => i.id !== id);
+      saveState();
+      render();
+    };
+
+    window.editExpense = function(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      const newType = prompt('Tip cheltuială:', exp.type);
+      if (newType === null) return;
+      const newAmount = prompt('Sumă (RON):', String(exp.amount));
+      if (newAmount === null) return;
+      const parsedAmount = Number(newAmount);
+      if (Number.isNaN(parsedAmount) || parsedAmount < 0) return;
+      const newNote = prompt('Notă opțională:', exp.note || '');
+      exp.type = newType.trim() || exp.type;
+      exp.amount = parsedAmount;
+      exp.note = newNote === null ? exp.note : newNote.trim();
       saveState();
       render();
     };
@@ -511,6 +545,19 @@
       });
     });
 
+    document.querySelectorAll('.exp-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        expenseMethodFilter = btn.dataset.filter;
+        document.querySelectorAll('.exp-filter-btn').forEach(b => {
+          const isActive = b.dataset.filter === expenseMethodFilter;
+          b.className = isActive
+            ? 'exp-filter-btn rounded-lg bg-slate-900 text-white px-3 py-1 text-xs font-semibold'
+            : 'exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold';
+        });
+        render();
+      });
+    });
+
     document.getElementById('expenseForm').addEventListener('submit', e => {
       e.preventDefault();
       const dateVal = document.getElementById('expDate').value || todayISO;
@@ -555,6 +602,7 @@
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
+      if (!confirm('Ștergi toate încasările, facturile și cheltuielile pentru a începe curat de la 01.01.2027?')) return;
       state = { income: {}, invoices: [], expenses: [], settings: { deductInvoices: true, deductExpenses: true, activeTab: state.settings.activeTab || 'invoices' } };
       saveState();
       render();

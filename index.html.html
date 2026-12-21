@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MILIAN Flowers — Evidență Bani & Facturi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Scrollbar curat */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 9999px;
+        }
+        /* Toggle switch animat */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #059669;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #059669;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen pb-14">
+
+    <!-- Container principal -->
+    <div class="max-w-3xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+
+        <!-- 1. HEADER -->
+        <header class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 mb-4 flex flex-col gap-3">
+            <div class="flex items-start sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="shop-name-display" onclick="openSettingsModal()" class="text-lg sm:text-xl font-extrabold text-stone-900 leading-tight truncate cursor-pointer hover:text-emerald-700 transition" title="Apasă pentru a edita numele firmei">
+                            MILIAN Flowers
+                        </h1>
+                        <p class="text-xs sm:text-sm text-stone-500 font-medium">Evidență Bani & Facturi • <span id="current-date-display"></span></p>
+                    </div>
+                </div>
+                <button onclick="openSettingsModal()" class="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-xl transition shrink-0" title="Editează numele firmei">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Butoane rapide header -->
+            <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-stone-100">
+                <button onclick="copySummaryToClipboard()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    Copiază rezumat
+                </button>
+                <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-xl transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Export CSV
+                </button>
+                <button onclick="openResetDemoModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition active:scale-95 ml-auto">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Reset date demo
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. DASHBOARD: 4 CARDURI KPI -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+            <!-- Card 1: Încasări Card -->
+            <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-xs">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Încasări Card</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="kpi-card" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0 lei</p>
+                <p id="kpi-card-sub" class="text-[11px] text-stone-500 mt-1">Plătit POS/OP: 0 lei</p>
+            </div>
+
+            <!-- Card 2: Încasări Cash -->
+            <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-xs">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Încasări Cash</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="kpi-cash" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0 lei</p>
+                <p id="kpi-cash-sub" class="text-[11px] text-stone-500 mt-1">Plătit Cash: 0 lei</p>
+            </div>
+
+            <!-- Card 3: De Plătit -->
+            <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">De Plătit</span>
+                    <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="kpi-unpaid" class="text-xl sm:text-2xl font-extrabold text-amber-600">0 lei</p>
+                <p id="kpi-unpaid-count" class="text-[11px] text-amber-700/80 mt-1 font-medium">0 facturi neachitate</p>
+            </div>
+
+            <!-- Card 4: Bani Rămași -->
+            <div class="bg-stone-900 rounded-2xl p-4 border border-stone-800 shadow-sm text-white">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-stone-300 uppercase tracking-wider">Bani Rămași</span>
+                    <span class="w-7 h-7 rounded-lg bg-stone-800 text-emerald-400 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="kpi-net" class="text-xl sm:text-2xl font-extrabold text-white">0 lei</p>
+                <p id="kpi-net-sub" class="text-[11px] text-stone-400 mt-1">După facturi achitate</p>
+            </div>
+        </section>
+
+        <!-- 3. COMUTATOR SCĂDERE FACTURI ACHITATE -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-xs px-4 py-3 mb-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-stone-800">Scade facturile achitate din banii rămași</p>
+                <p id="deduct-mode-desc" class="text-[11px] text-stone-500">Activ: Bani Rămași = Total Încasări − Facturi Achitate</p>
+            </div>
+            <label for="deduct-toggle" class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="deduct-toggle" class="sr-only peer" checked onchange="toggleDeductMode()">
+                <div class="w-12 h-7 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-600 shadow-inner"></div>
+            </label>
+        </div>
+
+        <!-- 4. NAVIGARE TAB-URI -->
+        <div class="bg-white p-1.5 rounded-2xl border border-stone-200 shadow-xs grid grid-cols-2 gap-1.5 mb-5">
+            <button id="tab-btn-income" onclick="switchTab('income')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-stone-900 text-white shadow-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Încasări (Card / Cash)</span>
+            </button>
+            <button id="tab-btn-invoices" onclick="switchTab('invoices')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-stone-600 hover:bg-stone-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Facturi (Intrări & Plăți)</span>
+                <span id="badge-unpaid-tab" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold bg-amber-500 text-white rounded-full">0</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: ÎNCASĂRI (CARD / CASH) -->
+        <main id="tab-content-income" class="space-y-4">
+            <!-- Formular adăugare încasare -->
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5">
+                <h2 class="text-base font-bold text-stone-900 mb-3 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    Adaugă Încasare Rapidă
+                </h2>
+                <form id="income-form" onsubmit="handleAddIncome(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Sumă (lei) *</label>
+                            <input type="number" step="0.01" min="0.01" id="inc-amount" required placeholder="ex: 450" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-base font-bold bg-stone-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Tip plată *</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="toggle-cash" onclick="selectPaymentType('Cash')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-emerald-50 border-emerald-600 text-emerald-700">
+                                    Cash
+                                </button>
+                                <button type="button" id="toggle-card" onclick="selectPaymentType('Card')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-white border-stone-200 text-stone-500 hover:bg-stone-50">
+                                    Card
+                                </button>
+                            </div>
+                            <input type="hidden" id="inc-type" value="Cash">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Data</label>
+                            <input type="date" id="inc-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-stone-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Notă (opțional)</label>
+                            <input type="text" id="inc-note" placeholder="ex: Închidere zi / Buchet comandă" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-stone-50/50">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition active:scale-[0.99] text-sm sm:text-base">
+                        + Adaugă Încasare
+                    </button>
+                </form>
+            </div>
+
+            <!-- Listă încasări -->
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h2 class="text-base font-bold text-stone-900">Istoric Încasări</h2>
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                        <button onclick="setIncomeFilter('all')" id="filter-inc-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white transition whitespace-nowrap">Toate</button>
+                        <button onclick="setIncomeFilter('Cash')" id="filter-inc-Cash" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap">Cash</button>
+                        <button onclick="setIncomeFilter('Card')" id="filter-inc-Card" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap">Card</button>
+                        <button onclick="setIncomeFilter('today')" id="filter-inc-today" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap">Azi</button>
+                    </div>
+                </div>
+                <div id="income-list" class="space-y-2.5">
+                    <!-- Populat dinamic -->
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 2: FACTURI (INTRĂRI & PLĂȚI) -->
+        <main id="tab-content-invoices" class="hidden space-y-4">
+            <!-- Formular adăugare factură -->
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5">
+                <h2 class="text-base font-bold text-stone-900 mb-3 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    Adaugă Factură / Intrare Furnizor
+                </h2>
+                <form id="invoice-form" onsubmit="handleAddInvoice(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Furnizor *</label>
+                            <input type="text" id="inv-supplier" required placeholder="ex: Flower Connect, Ambalaje" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium bg-stone-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Nr. factură (opțional)</label>
+                            <input type="text" id="inv-number" placeholder="ex: FC-2045" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-stone-50/50">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Sumă (lei) *</label>
+                            <input type="number" step="0.01" min="0.01" id="inv-amount" required placeholder="ex: 680" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-bold bg-stone-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Data emiterii</label>
+                            <input type="date" id="inv-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-stone-50/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Scadență</label>
+                            <input type="date" id="inv-due-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-stone-50/50">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Notă (opțional)</label>
+                        <input type="text" id="inv-note" placeholder="ex: Trandafiri, gerbera, cutii cadou" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm bg-stone-50/50">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl shadow-xs transition active:scale-[0.99] text-sm sm:text-base">
+                        + Adaugă Factură
+                    </button>
+                </form>
+            </div>
+
+            <!-- Listă Facturi cu filtre rapide -->
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-stone-900">Listă Facturi</h2>
+                        <p class="text-[11px] text-stone-500">Apasă bifa <strong>Achitat / Neachitat</strong> direct pe factură</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                        <button onclick="setInvoiceFilter('all')" id="filter-inv-all" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white transition whitespace-nowrap">Toate (<span id="count-inv-all">0</span>)</button>
+                        <button onclick="setInvoiceFilter('unpaid')" id="filter-inv-unpaid" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition whitespace-nowrap">Neachitat (<span id="count-inv-unpaid">0</span>)</button>
+                        <button onclick="setInvoiceFilter('paid')" id="filter-inv-paid" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition whitespace-nowrap">Achitat (<span id="count-inv-paid">0</span>)</button>
+                    </div>
+                </div>
+
+                <div id="invoices-list" class="space-y-3">
+                    <!-- Populat dinamic -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-6 text-center text-xs text-stone-400 px-2">
+            Datele sunt salvate local în acest telefon/browser (`localStorage`).
+        </footer>
+    </div>
+
+    <!-- 5. MODAL ACHITARE FACTURĂ (POS / OP / Cash + Data achitării) -->
+    <div id="pay-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200">
+            <h3 id="pay-modal-title" class="text-lg font-extrabold text-stone-900 mb-1">Confirmă achitarea</h3>
+            <p id="pay-modal-desc" class="text-sm text-stone-600 mb-4">Alege metoda și data achitării:</p>
+
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-stone-600 uppercase tracking-wider mb-2">Metoda de achitare *</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" id="pay-method-POS" onclick="selectModalPayMethod('POS')" class="py-3 px-2 rounded-xl font-extrabold text-sm border-2 transition active:scale-95 bg-stone-50 border-stone-200 text-stone-600">
+                        POS
+                    </button>
+                    <button type="button" id="pay-method-OP" onclick="selectModalPayMethod('OP')" class="py-3 px-2 rounded-xl font-extrabold text-sm border-2 transition active:scale-95 bg-stone-50 border-stone-200 text-stone-600">
+                        OP
+                    </button>
+                    <button type="button" id="pay-method-Cash" onclick="selectModalPayMethod('Cash')" class="py-3 px-2 rounded-xl font-extrabold text-sm border-2 transition active:scale-95 bg-emerald-50 border-emerald-600 text-emerald-700">
+                        Cash
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <label for="pay-modal-date" class="block text-xs font-bold text-stone-600 uppercase tracking-wider mb-1.5">Data achitării *</label>
+                <input type="date" id="pay-modal-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-semibold bg-stone-50">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closePayModal()" class="py-3 text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-xl transition">
+                    Anulează
+                </button>
+                <button type="button" onclick="confirmPayInvoice()" class="py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition active:scale-95">
+                    Confirmă Achitarea
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmare (ștergere / reset demo) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200">
+            <h3 id="confirm-modal-title" class="text-lg font-extrabold text-stone-900 mb-1">Confirmare</h3>
+            <p id="confirm-modal-text" class="text-sm text-stone-600 mb-4">Sigur vrei să continui?</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="closeConfirmModal()" class="py-2.5 text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-xl transition">
+                    Nu, închide
+                </button>
+                <button id="confirm-modal-btn" class="py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">
+                    Da, confirmă
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Setări Nume Firmă -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200">
+            <h3 class="text-lg font-extrabold text-stone-900 mb-1">Nume firmă / florărie</h3>
+            <p class="text-xs text-stone-500 mb-3">Apare în antet și în rezumatul copiat pentru WhatsApp.</p>
+            <input type="text" id="settings-shop-name" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-semibold mb-4" placeholder="ex: MILIAN Flowers">
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="closeSettingsModal()" class="py-2.5 text-sm font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-xl transition">
+                    Renunță
+                </button>
+                <button onclick="saveShopName()" class="py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">
+                    Salvează
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-stone-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold items-center gap-2 transition-all">
+        <span id="toast-msg">Salvat!</span>
+    </div>
+
+    <script>
+        // Chei localStorage
+        const STORAGE_KEY_INCOME = 'milian_flowers_incomes_v2';
+        const STORAGE_KEY_INVOICES = 'milian_flowers_invoices_v2';
+        const STORAGE_KEY_SHOP = 'milian_flowers_shop_name_v2';
+        const STORAGE_KEY_DEDUCT = 'milian_flowers_deduct_mode_v2';
+
+        // Stare aplicație
+        let incomes = [];
+        let invoices = [];
+        let shopName = 'MILIAN Flowers';
+        let deductPaidFromRemaining = true;
+        let currentIncomeFilter = 'all';
+        let currentInvoiceFilter = 'all';
+
+        // Stare modal achitare
+        let activeInvoiceIdToPay = null;
+        let selectedPayMethod = 'POS';
+        let pendingConfirmAction = null;
+
+        // Utilitare dată
+        function getTodayISO() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function addDaysISO(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateRO(isoStr) {
+            if (!isoStr) return '-';
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function formatMoney(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString('ro-RO', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' lei';
+        }
+
+        function daysUntil(isoStr) {
+            const today = new Date(getTodayISO());
+            const target = new Date(isoStr);
+            const diffTime = target - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        // Date demo realiste
+        function seedDemoData() {
+            incomes = [
+                { id: 'inc-1', amount: 850, type: 'Card', date: getTodayISO(), note: 'Închidere POS azi' },
+                { id: 'inc-2', amount: 620, type: 'Cash', date: getTodayISO(), note: 'Vânzări Cash raft' },
+                { id: 'inc-3', amount: 1150, type: 'Card', date: addDaysISO(-1), note: 'Comenzi buchete & cutii cadou' },
+                { id: 'inc-4', amount: 740, type: 'Cash', date: addDaysISO(-1), note: 'Închidere zi' },
+                { id: 'inc-5', amount: 480, type: 'Cash', date: addDaysISO(-2), note: 'Aranjamente florale' }
+            ];
+
+            invoices = [
+                {
+                    id: 'inv-1',
+                    supplier: 'Flower Connect',
+                    number: 'FC-2041',
+                    amount: 920,
+                    date: addDaysISO(-3),
+                    dueDate: addDaysISO(2),
+                    note: 'Trandafiri roșii/roz, lisianthus',
+                    status: 'unpaid',
+                    paidMethod: null,
+                    paidDate: null
+                },
+                {
+                    id: 'inv-2',
+                    supplier: 'Ambalaje & Cutii SRL',
+                    number: 'AC-884',
+                    amount: 340,
+                    date: addDaysISO(-8),
+                    dueDate: addDaysISO(-1),
+                    note: 'Cutii cadou și panglici',
+                    status: 'unpaid',
+                    paidMethod: null,
+                    paidDate: null
+                },
+                {
+                    id: 'inv-3',
+                    supplier: 'Flower Connect',
+                    number: 'FC-1998',
+                    amount: 680,
+                    date: addDaysISO(-6),
+                    dueDate: addDaysISO(-2),
+                    note: 'Gerbera și floarea-soarelui',
+                    status: 'paid',
+                    paidMethod: 'OP',
+                    paidDate: addDaysISO(-2)
+                },
+                {
+                    id: 'inv-4',
+                    supplier: 'Utilități / Curent',
+                    number: 'EL-512',
+                    amount: 210,
+                    date: addDaysISO(-10),
+                    dueDate: addDaysISO(-4),
+                    note: 'Consum spațiu florărie',
+                    status: 'paid',
+                    paidMethod: 'Cash',
+                    paidDate: addDaysISO(-5)
+                },
+                {
+                    id: 'inv-5',
+                    supplier: 'Depozit Accesorii',
+                    number: 'DA-309',
+                    amount: 195,
+                    date: addDaysISO(-4),
+                    dueDate: addDaysISO(0),
+                    note: 'Burete floral și hârtie kraft',
+                    status: 'paid',
+                    paidMethod: 'POS',
+                    paidDate: getTodayISO()
+                }
+            ];
+            saveData();
+        }
+
+        function loadData() {
+            const savedShop = localStorage.getItem(STORAGE_KEY_SHOP);
+            if (savedShop) shopName = savedShop;
+
+            const savedDeduct = localStorage.getItem(STORAGE_KEY_DEDUCT);
+            if (savedDeduct !== null) {
+                deductPaidFromRemaining = savedDeduct === 'true';
+            }
+
+            const savedIncomes = localStorage.getItem(STORAGE_KEY_INCOME);
+            const savedInvoices = localStorage.getItem(STORAGE_KEY_INVOICES);
+
+            if (savedIncomes === null && savedInvoices === null) {
+                seedDemoData();
+            } else {
+                try {
+                    incomes = savedIncomes ? JSON.parse(savedIncomes) : [];
+                    invoices = savedInvoices ? JSON.parse(savedInvoices) : [];
+                } catch (e) {
+                    incomes = [];
+                    invoices = [];
+                }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY_INCOME, JSON.stringify(incomes));
+            localStorage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(invoices));
+            localStorage.setItem(STORAGE_KEY_SHOP, shopName);
+            localStorage.setItem(STORAGE_KEY_DEDUCT, String(deductPaidFromRemaining));
+        }
+
+        // Toast
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
+        // Toggle scădere facturi achitate
+        function toggleDeductMode() {
+            deductPaidFromRemaining = document.getElementById('deduct-toggle').checked;
+            saveData();
+            renderKPIs();
+            showToast(deductPaidFromRemaining
+                ? 'Facturile achitate se scad din Bani Rămași.'
+                : 'Se afișează totalul încasărilor fără scădere.');
+        }
+
+        // Switch Tabs
+        function switchTab(tab) {
+            const incContent = document.getElementById('tab-content-income');
+            const invContent = document.getElementById('tab-content-invoices');
+            const incBtn = document.getElementById('tab-btn-income');
+            const invBtn = document.getElementById('tab-btn-invoices');
+
+            if (tab === 'income') {
+                incContent.classList.remove('hidden');
+                invContent.classList.add('hidden');
+                incBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-stone-900 text-white shadow-xs';
+                invBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-stone-600 hover:bg-stone-100';
+            } else {
+                incContent.classList.add('hidden');
+                invContent.classList.remove('hidden');
+                invBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-stone-900 text-white shadow-xs';
+                incBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-stone-600 hover:bg-stone-100';
+            }
+        }
+
+        // Tip plată încasare
+        function selectPaymentType(type) {
+            document.getElementById('inc-type').value = type;
+            const btnCash = document.getElementById('toggle-cash');
+            const btnCard = document.getElementById('toggle-card');
+
+            if (type === 'Cash') {
+                btnCash.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-emerald-50 border-emerald-600 text-emerald-700';
+                btnCard.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-white border-stone-200 text-stone-500 hover:bg-stone-50';
+            } else {
+                btnCard.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-emerald-50 border-emerald-600 text-emerald-700';
+                btnCash.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-white border-stone-200 text-stone-500 hover:bg-stone-50';
+            }
+        }
+
+        // Adăugare încasare
+        function handleAddIncome(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('inc-amount').value);
+            const type = document.getElementById('inc-type').value;
+            const date = document.getElementById('inc-date').value || getTodayISO();
+            const note = document.getElementById('inc-note').value.trim();
+
+            if (!amount || amount <= 0) return;
+
+            incomes.unshift({
+                id: 'inc-' + Date.now(),
+                amount,
+                type,
+                date,
+                note
+            });
+
+            saveData();
+            renderAll();
+            document.getElementById('inc-amount').value = '';
+            document.getElementById('inc-note').value = '';
+            showToast(`Încasare ${type} adăugată: ${formatMoney(amount)}`);
+        }
+
+        // Adăugare factură
+        function handleAddInvoice(e) {
+            e.preventDefault();
+            const supplier = document.getElementById('inv-supplier').value.trim();
+            const number = document.getElementById('inv-number').value.trim();
+            const amount = parseFloat(document.getElementById('inv-amount').value);
+            const date = document.getElementById('inv-date').value || getTodayISO();
+            const dueDate = document.getElementById('inv-due-date').value || date;
+            const note = document.getElementById('inv-note').value.trim();
+
+            if (!supplier || !amount || amount <= 0) return;
+
+            invoices.unshift({
+                id: 'inv-' + Date.now(),
+                supplier,
+                number,
+                amount,
+                date,
+                dueDate,
+                note,
+                status: 'unpaid',
+                paidMethod: null,
+                paidDate: null
+            });
+
+            saveData();
+            renderAll();
+            document.getElementById('inv-supplier').value = '';
+            document.getElementById('inv-number').value = '';
+            document.getElementById('inv-amount').value = '';
+            document.getElementById('inv-note').value = '';
+            showToast(`Factură adăugată: ${supplier} (${formatMoney(amount)})`);
+        }
+
+        // Filtre
+        function setIncomeFilter(filter) {
+            currentIncomeFilter = filter;
+            ['all', 'Cash', 'Card', 'today'].forEach(f => {
+                const btn = document.getElementById(`filter-inc-${f}`);
+                if (f === filter) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white transition whitespace-nowrap';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap';
+                }
+            });
+            renderIncomes();
+        }
+
+        function setInvoiceFilter(filter) {
+            currentInvoiceFilter = filter;
+            const btnAll = document.getElementById('filter-inv-all');
+            const btnUnpaid = document.getElementById('filter-inv-unpaid');
+            const btnPaid = document.getElementById('filter-inv-paid');
+
+            btnAll.className = filter === 'all'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white transition whitespace-nowrap'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition whitespace-nowrap';
+
+            btnUnpaid.className = filter === 'unpaid'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white transition whitespace-nowrap'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition whitespace-nowrap';
+
+            btnPaid.className = filter === 'paid'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition whitespace-nowrap'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition whitespace-nowrap';
+
+            renderInvoices();
+        }
+
+        // Bifa directă Achitat / Neachitat pe card
+        function handleInvoiceCheckboxToggle(id, checkboxEl) {
+            const inv = invoices.find(i => i.id === id);
+            if (!inv) return;
+
+            if (checkboxEl.checked) {
+                // Temporar rămâne debifată până confirmă modalul (ca Anulează să revină curat)
+                checkboxEl.checked = false;
+                openPayModal(id, false);
+            } else {
+                // Debifare instantă -> revine la Neachitat
+                inv.status = 'unpaid';
+                inv.paidMethod = null;
+                inv.paidDate = null;
+                saveData();
+                renderAll();
+                showToast(`Factură mutată pe Neachitat: ${inv.supplier}`);
+            }
+        }
+
+        // Modal achitare / editare plată
+        function openPayModal(id, isEdit = false) {
+            const inv = invoices.find(i => i.id === id);
+            if (!inv) return;
+            activeInvoiceIdToPay = id;
+
+            document.getElementById('pay-modal-title').textContent = isEdit ? 'Editează plata' : 'Confirmă achitarea';
+            document.getElementById('pay-modal-desc').textContent = `${inv.supplier} — ${formatMoney(inv.amount)}`;
+
+            const defaultMethod = inv.paidMethod || 'POS';
+            selectModalPayMethod(defaultMethod);
+
+            document.getElementById('pay-modal-date').value = inv.paidDate || getTodayISO();
+
+            const modal = document.getElementById('pay-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function selectModalPayMethod(method) {
+            selectedPayMethod = method;
+            ['POS', 'OP', 'Cash'].forEach(m => {
+                const btn = document.getElementById(`pay-method-${m}`);
+                if (m === method) {
+                    btn.className = 'py-3 px-2 rounded-xl font-extrabold text-sm border-2 transition active:scale-95 bg-emerald-50 border-emerald-600 text-emerald-700 shadow-xs';
+                } else {
+                    btn.className = 'py-3 px-2 rounded-xl font-extrabold text-sm border-2 transition active:scale-95 bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100';
+                }
+            });
+        }
+
+        function closePayModal() {
+            activeInvoiceIdToPay = null;
+            const modal = document.getElementById('pay-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmPayInvoice() {
+            if (!activeInvoiceIdToPay) return;
+            const inv = invoices.find(i => i.id === activeInvoiceIdToPay);
+            const paidDate = document.getElementById('pay-modal-date').value || getTodayISO();
+
+            if (inv) {
+                inv.status = 'paid';
+                inv.paidMethod = selectedPayMethod;
+                inv.paidDate = paidDate;
+                saveData();
+                renderAll();
+                showToast(`Achitată (${selectedPayMethod}) la ${formatDateRO(paidDate)}`);
+            }
+            closePayModal();
+        }
+
+        // Confirmări ștergere & reset demo
+        function requestDeleteIncome(id) {
+            document.getElementById('confirm-modal-title').textContent = 'Ștergi încasarea?';
+            document.getElementById('confirm-modal-text').textContent = 'Această înregistrare va fi ștearsă definitiv.';
+            pendingConfirmAction = () => {
+                incomes = incomes.filter(i => i.id !== id);
+                saveData();
+                renderAll();
+                showToast('Încasare ștearsă.');
+            };
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function requestDeleteInvoice(id) {
+            document.getElementById('confirm-modal-title').textContent = 'Ștergi factura?';
+            document.getElementById('confirm-modal-text').textContent = 'Factura va fi eliminată din listă și din calcule.';
+            pendingConfirmAction = () => {
+                invoices = invoices.filter(i => i.id !== id);
+                saveData();
+                renderAll();
+                showToast('Factură ștearsă.');
+            };
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openResetDemoModal() {
+            document.getElementById('confirm-modal-title').textContent = 'Reset date demo?';
+            document.getElementById('confirm-modal-text').textContent = 'Se vor reîncărca datele demonstrative pentru florărie (Flower Connect, Ambalaje, Utilități).';
+            pendingConfirmAction = () => {
+                seedDemoData();
+                deductPaidFromRemaining = true;
+                document.getElementById('deduct-toggle').checked = true;
+                saveData();
+                renderAll();
+                showToast('Datele demo au fost reîncărcate.');
+            };
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirm-modal-btn').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+            closeConfirmModal();
+        });
+
+        // Setări nume firmă
+        function openSettingsModal() {
+            document.getElementById('settings-shop-name').value = shopName;
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveShopName() {
+            const val = document.getElementById('settings-shop-name').value.trim();
+            if (val) {
+                shopName = val;
+                saveData();
+                renderHeader();
+                showToast('Numele firmei a fost actualizat.');
+            }
+            closeSettingsModal();
+        }
+
+        // Calcul totaluri
+        function getTotals() {
+            const totalCard = incomes.filter(i => i.type === 'Card').reduce((s, i) => s + Number(i.amount), 0);
+            const totalCash = incomes.filter(i => i.type === 'Cash').reduce((s, i) => s + Number(i.amount), 0);
+            const totalIncome = totalCard + totalCash;
+
+            const paidInvoices = invoices.filter(i => i.status === 'paid');
+            const unpaidInvoices = invoices.filter(i => i.status !== 'paid');
+
+            const paidPOS = paidInvoices.filter(i => i.paidMethod === 'POS').reduce((s, i) => s + Number(i.amount), 0);
+            const paidOP = paidInvoices.filter(i => i.paidMethod === 'OP').reduce((s, i) => s + Number(i.amount), 0);
+            const paidCash = paidInvoices.filter(i => i.paidMethod === 'Cash').reduce((s, i) => s + Number(i.amount), 0);
+
+            const paidCardOrBank = paidPOS + paidOP;
+            const totalPaid = paidCardOrBank + paidCash;
+            const totalUnpaid = unpaidInvoices.reduce((s, i) => s + Number(i.amount), 0);
+
+            const netTotal = deductPaidFromRemaining ? (totalIncome - totalPaid) : totalIncome;
+
+            return {
+                totalCard,
+                totalCash,
+                totalIncome,
+                paidPOS,
+                paidOP,
+                paidCardOrBank,
+                paidCash,
+                totalPaid,
+                totalUnpaid,
+                unpaidCount: unpaidInvoices.length,
+                paidCount: paidInvoices.length,
+                netTotal
+            };
+        }
+
+        // Renderizare
+        function renderHeader() {
+            document.getElementById('shop-name-display').textContent = shopName;
+            document.title = `${shopName} — Evidență Bani & Facturi`;
+            const todayFormatted = new Date().toLocaleDateString('ro-RO', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            document.getElementById('current-date-display').textContent = todayFormatted;
+        }
+
+        function renderKPIs() {
+            const t = getTotals();
+            document.getElementById('deduct-toggle').checked = deductPaidFromRemaining;
+
+            document.getElementById('kpi-card').textContent = formatMoney(t.totalCard);
+            document.getElementById('kpi-card-sub').textContent = deductPaidFromRemaining
+                ? `Plătit POS/OP: ${formatMoney(t.paidCardOrBank)}`
+                : `Scădere dezactivată`;
+
+            document.getElementById('kpi-cash').textContent = formatMoney(t.totalCash);
+            document.getElementById('kpi-cash-sub').textContent = deductPaidFromRemaining
+                ? `Plătit Cash: ${formatMoney(t.paidCash)}`
+                : `Scădere dezactivată`;
+
+            document.getElementById('kpi-unpaid').textContent = formatMoney(t.totalUnpaid);
+            document.getElementById('kpi-unpaid-count').textContent = `${t.unpaidCount} ${t.unpaidCount === 1 ? 'factură neachitată' : 'facturi neachitate'}`;
+
+            document.getElementById('kpi-net').textContent = formatMoney(t.netTotal);
+            document.getElementById('kpi-net-sub').textContent = deductPaidFromRemaining
+                ? `După plăți (${formatMoney(t.totalPaid)})`
+                : `Total încasări (fără scădere)`;
+
+            document.getElementById('deduct-mode-desc').textContent = deductPaidFromRemaining
+                ? 'Activ: Bani Rămași = Total Încasări − Facturi Achitate'
+                : 'Oprit: Bani Rămași = Total Încasări (facturile rămân doar pentru evidență)';
+
+            const badge = document.getElementById('badge-unpaid-tab');
+            if (t.unpaidCount > 0) {
+                badge.textContent = t.unpaidCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderIncomes() {
+            const container = document.getElementById('income-list');
+            const today = getTodayISO();
+
+            let filtered = [...incomes];
+            if (currentIncomeFilter === 'Cash') filtered = filtered.filter(i => i.type === 'Cash');
+            if (currentIncomeFilter === 'Card') filtered = filtered.filter(i => i.type === 'Card');
+            if (currentIncomeFilter === 'today') filtered = filtered.filter(i => i.date === today);
+
+            filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-sm text-stone-400 bg-stone-50 rounded-xl border border-dashed border-stone-200">Nu există încasări pentru filtrul selectat.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isCard = item.type === 'Card';
+                const badgeClass = isCard
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-stone-100 text-stone-700 border-stone-300';
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200 bg-white hover:border-stone-300 transition">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-md border ${badgeClass}">${item.type}</span>
+                                <span class="text-xs font-medium text-stone-500">${formatDateRO(item.date)}</span>
+                            </div>
+                            <p class="text-sm font-medium text-stone-700 truncate">${item.note || 'Încasare'}</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="text-base font-extrabold text-emerald-700">+${formatMoney(item.amount)}</span>
+                            <button onclick="requestDeleteIncome('${item.id}')" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Șterge încasare">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderInvoices() {
+            const container = document.getElementById('invoices-list');
+
+            const unpaidCount = invoices.filter(i => i.status !== 'paid').length;
+            const paidCount = invoices.filter(i => i.status === 'paid').length;
+
+            document.getElementById('count-inv-all').textContent = invoices.length;
+            document.getElementById('count-inv-unpaid').textContent = unpaidCount;
+            document.getElementById('count-inv-paid').textContent = paidCount;
+
+            let filtered = [...invoices];
+            if (currentInvoiceFilter === 'unpaid') filtered = filtered.filter(i => i.status !== 'paid');
+            if (currentInvoiceFilter === 'paid') filtered = filtered.filter(i => i.status === 'paid');
+
+            // Sortare: neachitate primele (după scadență), apoi achitate (cele mai recente primele)
+            filtered.sort((a, b) => {
+                if (a.status !== b.status) {
+                    return a.status === 'paid' ? 1 : -1;
+                }
+                if (a.status !== 'paid') {
+                    return a.dueDate.localeCompare(b.dueDate);
+                }
+                return (b.paidDate || b.date).localeCompare(a.paidDate || a.date);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-sm text-stone-400 bg-stone-50 rounded-xl border border-dashed border-stone-200">Nu există facturi pentru filtrul selectat.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(inv => {
+                const isPaid = inv.status === 'paid';
+                let cardStyle = 'border-stone-200 bg-white';
+                let statusBadge = '';
+
+                if (isPaid) {
+                    cardStyle = 'border-emerald-200 bg-emerald-50/30';
+                    const methodText = inv.paidMethod || '-';
+                    statusBadge = `<span class="px-2 py-0.5 text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-md">${methodText}</span>`;
+                } else {
+                    const daysLeft = daysUntil(inv.dueDate);
+                    if (daysLeft < 0) {
+                        cardStyle = 'border-rose-300 bg-rose-50/30';
+                        statusBadge = `<span class="px-2 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-700 rounded-md">Restantă (${Math.abs(daysLeft)} zile)</span>`;
+                    } else if (daysLeft <= 2) {
+                        cardStyle = 'border-amber-300 bg-amber-50/30';
+                        statusBadge = `<span class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded-md">Scadentă curând</span>`;
+                    } else {
+                        statusBadge = `<span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded-md">Neachitată</span>`;
+                    }
+                }
+
+                return `
+                    <div class="p-3.5 sm:p-4 rounded-2xl border ${cardStyle} transition flex flex-col gap-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    <span class="font-bold text-stone-900 text-sm sm:text-base">${inv.supplier}</span>
+                                    ${inv.number ? `<span class="text-xs text-stone-400 font-medium">#${inv.number}</span>` : ''}
+                                    ${statusBadge}
+                                </div>
+                                <p class="text-xs text-stone-500">
+                                    Emisă: ${formatDateRO(inv.date)} • Scadență: ${formatDateRO(inv.dueDate)}
+                                    ${inv.note ? ` • ${inv.note}` : ''}
+                                </p>
+                                ${isPaid ? `<p class="text-xs font-semibold text-emerald-700 mt-1">Data achitării: ${formatDateRO(inv.paidDate)}</p>` : ''}
+                            </div>
+                            <span class="text-base sm:text-lg font-extrabold shrink-0 ${isPaid ? 'text-emerald-700' : 'text-stone-900'}">
+                                ${formatMoney(inv.amount)}
+                            </span>
+                        </div>
+
+                        <!-- Rând acțiuni: Bifă directă Achitat / Neachitat + Editare + Ștergere -->
+                        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-stone-200/70">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl border transition ${isPaid ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300 text-stone-700 hover:bg-stone-50'}">
+                                <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="handleInvoiceCheckboxToggle('${inv.id}', this)" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                                <span class="text-xs font-extrabold uppercase tracking-wide">${isPaid ? 'Achitat' : 'Neachitat'}</span>
+                            </label>
+
+                            <div class="flex items-center gap-1.5">
+                                ${isPaid ? `
+                                    <button onclick="openPayModal('${inv.id}', true)" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-100 rounded-lg transition" title="Editează metoda sau data achitării">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                        Editează
+                                    </button>
+                                ` : ''}
+                                <button onclick="requestDeleteInvoice('${inv.id}')" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Șterge factură">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            renderHeader();
+            renderKPIs();
+            renderIncomes();
+            renderInvoices();
+        }
+
+        // Copiere rezumat WhatsApp
+        function copySummaryToClipboard() {
+            const t = getTotals();
+            const text = [
+                `📊 *${shopName} — Evidență Bani & Facturi*`,
+                `Data: ${formatDateRO(getTodayISO())}`,
+                ``,
+                `💳 Încasări Card: ${formatMoney(t.totalCard)}`,
+                `💵 Încasări Cash: ${formatMoney(t.totalCash)}`,
+                `✅ Facturi Achitate: ${formatMoney(t.totalPaid)} (POS: ${formatMoney(t.paidPOS)} | OP: ${formatMoney(t.paidOP)} | Cash: ${formatMoney(t.paidCash)})`,
+                `⏳ De Plătit (Neachitat): ${formatMoney(t.totalUnpaid)} (${t.unpaidCount} buc.)`,
+                ``,
+                `💰 *Bani Rămași: ${formatMoney(t.netTotal)}*${deductPaidFromRemaining ? ' (după scăderea facturilor achitate)' : ' (total încasări)'}`
+            ].join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Rezumat copiat! Gata de trimis pe WhatsApp.');
+            } catch (err) {
+                showToast('Nu am putut copia automat.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Export CSV
+        function exportToCSV() {
+            let csv = 'Tip,Furnizor/Tip,Nr. Factura,Data Emiterii,Scadenta,Status,Metoda Achitare,Data Achitarii,Suma (lei),Nota\n';
+
+            incomes.forEach(i => {
+                const note = (i.note || '').replace(/"/g, '""');
+                csv += `Incasare,${i.type},-,${i.date},-,Incasat,${i.type},${i.date},${i.amount},"${note}"\n`;
+            });
+
+            invoices.forEach(inv => {
+                const supplier = (inv.supplier || '').replace(/"/g, '""');
+                const note = (inv.note || '').replace(/"/g, '""');
+                const status = inv.status === 'paid' ? 'Achitat' : 'Neachitat';
+                const method = inv.paidMethod || '-';
+                const paidDate = inv.paidDate || '-';
+                csv += `Factura,"${supplier}","${inv.number || ''}",${inv.date},${inv.dueDate},${status},${method},${paidDate},${inv.amount},"${note}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `${shopName.replace(/\s+/g, '_')}_evidenta_${getTodayISO()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Fișier CSV descărcat.');
+        }
+
+        // Inițializare
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('inc-date').value = getTodayISO();
+            document.getElementById('inv-date').value = getTodayISO();
+            document.getElementById('inv-due-date').value = addDaysISO(7);
+            loadData();
+            renderAll();
+        });
+    </script>
+</body>
+</html>

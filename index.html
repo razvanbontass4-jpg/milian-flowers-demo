@@ -16,17 +16,18 @@
   <div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
     <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm">MF</span>
-          <div>
-            <h1 class="text-xl font-extrabold tracking-tight">MILIAN Flowers</h1>
-            <p class="text-xs text-slate-500">Evidență Bani, Facturi & Cheltuieli Operaționale · Pregătit pentru 01.01.2027</p>
-          </div>
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm">MF</span>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">MILIAN Flowers</h1>
+          <p class="text-xs text-slate-500">Evidență Bani, Facturi &amp; Cheltuieli Operaționale · Pregătit pentru 01.01.2027</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input id="monthFilter" type="month" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white" />
+        <button id="btnEditIncome" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-sm font-semibold">
+          Editează încasări
+        </button>
         <button id="btnResetDemo" type="button" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-3 py-2 text-sm font-semibold">
           Reset date demo
         </button>
@@ -41,7 +42,7 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Încasări Lună</p>
         <p id="kpiIncome" class="mt-1 text-2xl font-extrabold text-slate-900">0 lei</p>
-        <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-500">POS + OP + Cash</p>
+        <p id="kpiIncomeSub" class="mt-1 text-xs text-slate-500">POS: 0 · OP: 0 · Cash: 0</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Facturi Achitate</p>
@@ -51,12 +52,12 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cheltuieli Operaționale</p>
         <p id="kpiExpenses" class="mt-1 text-2xl font-extrabold text-indigo-600">0 lei</p>
-        <p id="kpiExpensesSub" class="mt-1 text-xs text-slate-500">Salarii, contabilitate, combustibil</p>
+        <p class="mt-1 text-xs text-slate-500">Salarii, contabilitate, combustibil</p>
       </div>
       <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">Bani Rămași</p>
         <p id="kpiRemaining" class="mt-1 text-2xl font-extrabold">0 lei</p>
-        <p id="kpiRemainingFormula" class="mt-1 text-xs text-slate-300">Încasări − Facturi achitate</p>
+        <p id="kpiRemainingFormula" class="mt-1 text-xs text-slate-300">Încasări − Facturi achitate − Cheltuieli</p>
       </div>
     </section>
 
@@ -179,16 +180,47 @@
     </div>
   </div>
 
+  <!-- Income Modal -->
+  <div id="incomeModal" class="fixed inset-0 hidden items-center justify-center bg-slate-950/60 p-4 z-50">
+    <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Încasări lună (<span id="incomeModalMonth"></span>)</h3>
+        <button id="closeIncomeModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="incPos" class="block text-xs font-semibold text-slate-600 mb-1">POS (lei)</label>
+          <input id="incPos" type="number" step="0.01" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="incOp" class="block text-xs font-semibold text-slate-600 mb-1">OP (lei)</label>
+          <input id="incOp" type="number" step="0.01" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="incCash" class="block text-xs font-semibold text-slate-600 mb-1">Cash (lei)</label>
+          <input id="incCash" type="number" step="0.01" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelIncomeModal" type="button" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Anulează</button>
+        <button id="saveIncomeModal" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-sm font-bold">Salvează încasările</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const KEYS = {
-      income: 'milian_income_v1',
+      income: 'milian_income_v2',
       invoices: 'milian_invoices_v1',
       expenses: 'milian_expenses_v1',
       settings: 'milian_settings_v1'
     };
 
     const DEMO_DATA = {
-      income: { '2026-12': 18450, '2027-01': 0 },
+      income: {
+        '2026-12': { pos: 9450, op: 3200, cash: 5800 },
+        '2027-01': { pos: 0, op: 0, cash: 0 }
+      },
       invoices: [
         { id: 'inv-1', month: '2026-12', supplier: 'Holland Flowers', number: 'HF-882', amount: 3420, paid: false, method: null, paidDate: null },
         { id: 'inv-2', month: '2026-12', supplier: 'Ambalaje Flora RO', number: 'AF-119', amount: 890, paid: false, method: null, paidDate: null },
@@ -206,11 +238,23 @@
     let pendingInvoiceId = null;
     let selectedPayMethod = 'POS';
 
-    function loadState() {
-      const hasAny = localStorage.getItem(KEYS.invoices) || localStorage.getItem(KEYS.expenses);
-      if (!hasAny) return structuredClone(DEMO_DATA);
+    function normalizeIncomeEntry(entry) {
+      if (typeof entry === 'number') return { pos: entry, op: 0, cash: 0 };
       return {
-        income: JSON.parse(localStorage.getItem(KEYS.income) || JSON.stringify(DEMO_DATA.income)),
+        pos: Number(entry?.pos || 0),
+        op: Number(entry?.op || 0),
+        cash: Number(entry?.cash || 0)
+      };
+    }
+
+    function loadState() {
+      const hasAny = localStorage.getItem(KEYS.invoices) || localStorage.getItem(KEYS.expenses) || localStorage.getItem(KEYS.income);
+      if (!hasAny) return structuredClone(DEMO_DATA);
+      const rawIncome = JSON.parse(localStorage.getItem(KEYS.income) || JSON.stringify(DEMO_DATA.income));
+      const income = {};
+      for (const [k, v] of Object.entries(rawIncome)) income[k] = normalizeIncomeEntry(v);
+      return {
+        income,
         invoices: JSON.parse(localStorage.getItem(KEYS.invoices) || '[]'),
         expenses: JSON.parse(localStorage.getItem(KEYS.expenses) || '[]'),
         settings: JSON.parse(localStorage.getItem(KEYS.settings) || JSON.stringify(DEMO_DATA.settings))
@@ -257,7 +301,9 @@
 
     function render() {
       const month = monthInput.value || '2026-12';
-      const income = Number(state.income[month] ?? 0);
+      const inc = normalizeIncomeEntry(state.income[month]);
+      const incomeTotal = inc.pos + inc.op + inc.cash;
+
       const monthInvoices = state.invoices.filter(i => i.month === month);
       const monthExpenses = state.expenses.filter(e => e.month === month);
 
@@ -265,12 +311,13 @@
       const paidTotal = monthInvoices.filter(i => i.paid).reduce((s, i) => s + Number(i.amount), 0);
       const expTotal = monthExpenses.reduce((s, e) => s + Number(e.amount), 0);
 
-      let remaining = income;
+      let remaining = incomeTotal;
       const parts = ['Încasări'];
       if (state.settings.deductInvoices) { remaining -= paidTotal; parts.push('− Facturi achitate'); }
       if (state.settings.deductExpenses) { remaining -= expTotal; parts.push('− Cheltuieli'); }
 
-      document.getElementById('kpiIncome').textContent = formatRON(income);
+      document.getElementById('kpiIncome').textContent = formatRON(incomeTotal);
+      document.getElementById('kpiIncomeSub').textContent = `POS: ${formatRON(inc.pos)} · OP: ${formatRON(inc.op)} · Cash: ${formatRON(inc.cash)}`;
       document.getElementById('kpiPaidInvoices').textContent = formatRON(paidTotal);
       document.getElementById('kpiUnpaidCount').textContent = `${unpaidInvoices.length} neachitate`;
       document.getElementById('kpiExpenses').textContent = formatRON(expTotal);
@@ -283,7 +330,6 @@
       document.getElementById('toggleDeductInvoices').checked = Boolean(state.settings.deductInvoices);
       document.getElementById('toggleDeductExpenses').checked = Boolean(state.settings.deductExpenses);
 
-      // Invoices list
       const invContainer = document.getElementById('invoiceList');
       if (!monthInvoices.length) {
         invContainer.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Nu există facturi pe luna ${escapeHTML(month)}.</div>`;
@@ -312,7 +358,6 @@
         `).join('');
       }
 
-      // Expenses list
       const expContainer = document.getElementById('expenseList');
       if (!monthExpenses.length) {
         expContainer.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Nu există cheltuieli operaționale pe luna ${escapeHTML(month)}. Adaugă salariu, contabilitate, combustibil sau orice alt tip.</div>`;
@@ -336,6 +381,39 @@
 
       setActiveTab(state.settings.activeTab || 'invoices');
     }
+
+    // Income modal
+    function closeIncomeModal() {
+      const m = document.getElementById('incomeModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('btnEditIncome').addEventListener('click', () => {
+      const month = monthInput.value || '2026-12';
+      const inc = normalizeIncomeEntry(state.income[month]);
+      document.getElementById('incomeModalMonth').textContent = month;
+      document.getElementById('incPos').value = inc.pos;
+      document.getElementById('incOp').value = inc.op;
+      document.getElementById('incCash').value = inc.cash;
+      const m = document.getElementById('incomeModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+
+    document.getElementById('closeIncomeModal').addEventListener('click', closeIncomeModal);
+    document.getElementById('cancelIncomeModal').addEventListener('click', closeIncomeModal);
+    document.getElementById('saveIncomeModal').addEventListener('click', () => {
+      const month = monthInput.value || '2026-12';
+      state.income[month] = {
+        pos: Number(document.getElementById('incPos').value || 0),
+        op: Number(document.getElementById('incOp').value || 0),
+        cash: Number(document.getElementById('incCash').value || 0)
+      };
+      saveState();
+      closeIncomeModal();
+      render();
+    });
 
     // Invoice actions
     window.toggleInvoice = function(id) {
@@ -446,8 +524,7 @@
         date: dateVal,
         note: document.getElementById('expNote').value.trim()
       });
-      const prevTab = 'expenses';
-      state.settings.activeTab = prevTab;
+      state.settings.activeTab = 'expenses';
       monthInput.value = month;
       e.target.reset();
       document.getElementById('expDate').value = todayISO;

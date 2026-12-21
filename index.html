@@ -21,15 +21,12 @@
           <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm">MF</span>
           <div>
             <h1 class="text-xl font-extrabold tracking-tight">MILIAN Flowers</h1>
-            <p class="text-xs text-slate-500">Evidență Bani, Facturi &amp; Cheltuieli Operaționale · Pregătit pentru 01.01.2027</p>
+            <p class="text-xs text-slate-500">Evidență Bani, Facturi & Cheltuieli Operaționale · Pregătit pentru 01.01.2027</p>
           </div>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input id="monthFilter" type="month" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white" />
-        <button id="btnEditIncome" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-sm font-semibold">
-          Editează încasări
-        </button>
         <button id="btnResetDemo" type="button" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-3 py-2 text-sm font-semibold">
           Reset date demo
         </button>
@@ -147,14 +144,6 @@
           <input id="expNote" type="text" placeholder="Notă opțională (ex. Avans / motorină)" class="sm:col-span-2 lg:col-span-4 rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
           <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2.5">+ Salvează cheltuiala</button>
         </form>
-
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-          <span class="text-xs font-semibold text-slate-500">Filtrează după metodă:</span>
-          <button type="button" data-filter="ALL" class="exp-filter-btn rounded-lg bg-slate-900 text-white px-3 py-1 text-xs font-semibold">Toate</button>
-          <button type="button" data-filter="Cash" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">Cash</button>
-          <button type="button" data-filter="POS" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">POS</button>
-          <button type="button" data-filter="OP" class="exp-filter-btn rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-semibold">OP</button>
-        </div>
       </div>
 
       <div id="expenseList" class="space-y-3"></div>
@@ -173,4 +162,328 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Metodă de plată</label>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-method="POS" class="pay-method-btn rounded-xl border border-slate-900 bg-slate-900 text-white
+            <button type="button" data-method="POS" class="pay-method-btn rounded-xl border border-slate-900 bg-slate-900 text-white py-2 text-sm font-bold">POS</button>
+            <button type="button" data-method="OP" class="pay-method-btn rounded-xl border border-slate-300 bg-white text-slate-800 py-2 text-sm font-bold">OP</button>
+            <button type="button" data-method="Cash" class="pay-method-btn rounded-xl border border-slate-300 bg-white text-slate-800 py-2 text-sm font-bold">Cash</button>
+          </div>
+        </div>
+        <div>
+          <label for="payDate" class="block text-xs font-semibold text-slate-600 mb-1">Data achitării</label>
+          <input id="payDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelPayModal" type="button" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Anulează</button>
+        <button id="confirmPayModal" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-sm font-bold">Marchează achitat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEYS = {
+      income: 'milian_income_v1',
+      invoices: 'milian_invoices_v1',
+      expenses: 'milian_expenses_v1',
+      settings: 'milian_settings_v1'
+    };
+
+    const DEMO_DATA = {
+      income: { '2026-12': 18450, '2027-01': 0 },
+      invoices: [
+        { id: 'inv-1', month: '2026-12', supplier: 'Holland Flowers', number: 'HF-882', amount: 3420, paid: false, method: null, paidDate: null },
+        { id: 'inv-2', month: '2026-12', supplier: 'Ambalaje Flora RO', number: 'AF-119', amount: 890, paid: false, method: null, paidDate: null },
+        { id: 'inv-3', month: '2026-12', supplier: 'Decor & Panglici', number: 'DP-044', amount: 1250, paid: true, method: 'OP', paidDate: '2026-12-10' }
+      ],
+      expenses: [
+        { id: 'exp-1', month: '2026-12', type: 'Salariu', amount: 3200, method: 'Cash', date: '2026-12-05', note: 'Avans florărie' },
+        { id: 'exp-2', month: '2026-12', type: 'Contabilitate', amount: 450, method: 'OP', date: '2026-12-12', note: 'Abonament lunar' },
+        { id: 'exp-3', month: '2026-12', type: 'Combustibil', amount: 380, method: 'POS', date: '2026-12-18', note: 'Livrări & aprovizionare' }
+      ],
+      settings: { deductInvoices: true, deductExpenses: true, activeTab: 'invoices' }
+    };
+
+    let state = loadState();
+    let pendingInvoiceId = null;
+    let selectedPayMethod = 'POS';
+
+    function loadState() {
+      const hasAny = localStorage.getItem(KEYS.invoices) || localStorage.getItem(KEYS.expenses);
+      if (!hasAny) return structuredClone(DEMO_DATA);
+      return {
+        income: JSON.parse(localStorage.getItem(KEYS.income) || JSON.stringify(DEMO_DATA.income)),
+        invoices: JSON.parse(localStorage.getItem(KEYS.invoices) || '[]'),
+        expenses: JSON.parse(localStorage.getItem(KEYS.expenses) || '[]'),
+        settings: JSON.parse(localStorage.getItem(KEYS.settings) || JSON.stringify(DEMO_DATA.settings))
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(KEYS.income, JSON.stringify(state.income));
+      localStorage.setItem(KEYS.invoices, JSON.stringify(state.invoices));
+      localStorage.setItem(KEYS.expenses, JSON.stringify(state.expenses));
+      localStorage.setItem(KEYS.settings, JSON.stringify(state.settings));
+    }
+
+    function formatRON(val) {
+      return `${Number(val || 0).toLocaleString('ro-RO', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} lei`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    const monthInput = document.getElementById('monthFilter');
+    const expDateInput = document.getElementById('expDate');
+    const todayISO = new Date().toISOString().slice(0, 10);
+    monthInput.value = '2026-12';
+    expDateInput.value = todayISO;
+
+    function setActiveTab(tab) {
+      state.settings.activeTab = tab;
+      saveState();
+      const isInv = tab === 'invoices';
+      document.getElementById('panelInvoices').classList.toggle('hidden', !isInv);
+      document.getElementById('panelExpenses').classList.toggle('hidden', isInv);
+
+      const tInv = document.getElementById('tabInvoices');
+      const tExp = document.getElementById('tabExpenses');
+      tInv.className = isInv
+        ? 'flex items-center justify-between rounded-2xl px-5 py-4 text-left font-bold border transition bg-slate-900 text-white border-slate-900 shadow-sm'
+        : 'flex items-center justify-between rounded-2xl px-5 py-4 text-left font-bold border transition bg-white text-slate-900 border-slate-200 hover:bg-slate-100 shadow-sm';
+      tExp.className = !isInv
+        ? 'flex items-center justify-between rounded-2xl px-5 py-4 text-left font-bold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm'
+        : 'flex items-center justify-between rounded-2xl px-5 py-4 text-left font-bold border transition bg-white text-slate-900 border-slate-200 hover:bg-slate-100 shadow-sm';
+    }
+
+    function render() {
+      const month = monthInput.value || '2026-12';
+      const income = Number(state.income[month] ?? 0);
+      const monthInvoices = state.invoices.filter(i => i.month === month);
+      const monthExpenses = state.expenses.filter(e => e.month === month);
+
+      const unpaidInvoices = monthInvoices.filter(i => !i.paid);
+      const paidTotal = monthInvoices.filter(i => i.paid).reduce((s, i) => s + Number(i.amount), 0);
+      const expTotal = monthExpenses.reduce((s, e) => s + Number(e.amount), 0);
+
+      let remaining = income;
+      const parts = ['Încasări'];
+      if (state.settings.deductInvoices) { remaining -= paidTotal; parts.push('− Facturi achitate'); }
+      if (state.settings.deductExpenses) { remaining -= expTotal; parts.push('− Cheltuieli'); }
+
+      document.getElementById('kpiIncome').textContent = formatRON(income);
+      document.getElementById('kpiPaidInvoices').textContent = formatRON(paidTotal);
+      document.getElementById('kpiUnpaidCount').textContent = `${unpaidInvoices.length} neachitate`;
+      document.getElementById('kpiExpenses').textContent = formatRON(expTotal);
+      document.getElementById('kpiRemaining').textContent = formatRON(remaining);
+      document.getElementById('kpiRemainingFormula').textContent = parts.join(' ');
+
+      document.getElementById('badgeUnpaid').textContent = unpaidInvoices.length;
+      document.getElementById('badgeExpenses').textContent = monthExpenses.length;
+
+      document.getElementById('toggleDeductInvoices').checked = Boolean(state.settings.deductInvoices);
+      document.getElementById('toggleDeductExpenses').checked = Boolean(state.settings.deductExpenses);
+
+      // Invoices list
+      const invContainer = document.getElementById('invoiceList');
+      if (!monthInvoices.length) {
+        invContainer.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Nu există facturi pe luna ${escapeHTML(month)}.</div>`;
+      } else {
+        invContainer.innerHTML = monthInvoices.map(inv => `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${escapeHTML(inv.supplier)}</span>
+                <span class="text-xs text-slate-500">#${escapeHTML(inv.number)}</span>
+              </div>
+              <p class="text-xs text-slate-500">
+                ${inv.paid
+                  ? `<span class="text-emerald-700 font-semibold">Achitat (${escapeHTML(inv.method || 'POS')})</span> · ${escapeHTML(inv.paidDate || '')}`
+                  : `<span class="text-amber-700 font-semibold">Neachitat</span>`}
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-base font-extrabold">${formatRON(inv.amount)}</span>
+              <button type="button" onclick="toggleInvoice('${inv.id}')" class="rounded-xl px-3.5 py-2 text-xs font-bold border ${inv.paid ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-900 bg-slate-900 text-white'}">
+                ${inv.paid ? '✓ Achitat' : 'Bifează achitat'}
+              </button>
+              <button type="button" onclick="deleteInvoice('${inv.id}')" class="rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-2 text-xs font-semibold">Șterge</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Expenses list
+      const expContainer = document.getElementById('expenseList');
+      if (!monthExpenses.length) {
+        expContainer.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Nu există cheltuieli operaționale pe luna ${escapeHTML(month)}. Adaugă salariu, contabilitate, combustibil sau orice alt tip.</div>`;
+      } else {
+        expContainer.innerHTML = monthExpenses.map(exp => `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex rounded-lg bg-indigo-50 text-indigo-700 px-2.5 py-0.5 text-xs font-bold">${escapeHTML(exp.type)}</span>
+                <span class="text-xs text-slate-500">${escapeHTML(exp.method)} · ${escapeHTML(exp.date)}</span>
+              </div>
+              ${exp.note ? `<p class="text-xs text-slate-600">${escapeHTML(exp.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-base font-extrabold text-slate-900">${formatRON(exp.amount)}</span>
+              <button type="button" onclick="deleteExpense('${exp.id}')" class="rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-700 px-2.5 py-2 text-xs font-semibold">Șterge</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      setActiveTab(state.settings.activeTab || 'invoices');
+    }
+
+    // Invoice actions
+    window.toggleInvoice = function(id) {
+      const inv = state.invoices.find(i => i.id === id);
+      if (!inv) return;
+      if (inv.paid) {
+        inv.paid = false;
+        inv.method = null;
+        inv.paidDate = null;
+        saveState();
+        render();
+        return;
+      }
+      pendingInvoiceId = id;
+      selectedPayMethod = 'POS';
+      document.getElementById('payDate').value = todayISO;
+      document.getElementById('payModalInfo').textContent = `${inv.supplier} (#${inv.number}) — ${formatRON(inv.amount)}`;
+      updatePayMethodButtons();
+      const modal = document.getElementById('payModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.deleteInvoice = function(id) {
+      state.invoices = state.invoices.filter(i => i.id !== id);
+      saveState();
+      render();
+    };
+
+    window.deleteExpense = function(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      render();
+    };
+
+    function updatePayMethodButtons() {
+      document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        const active = btn.dataset.method === selectedPayMethod;
+        btn.className = active
+          ? 'pay-method-btn rounded-xl border border-slate-900 bg-slate-900 text-white py-2 text-sm font-bold'
+          : 'pay-method-btn rounded-xl border border-slate-300 bg-white text-slate-800 py-2 text-sm font-bold';
+      });
+    }
+
+    document.querySelectorAll('.pay-method-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedPayMethod = btn.dataset.method;
+        updatePayMethodButtons();
+      });
+    });
+
+    function closePayModal() {
+      pendingInvoiceId = null;
+      const modal = document.getElementById('payModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('closePayModal').addEventListener('click', closePayModal);
+    document.getElementById('cancelPayModal').addEventListener('click', closePayModal);
+    document.getElementById('confirmPayModal').addEventListener('click', () => {
+      const inv = state.invoices.find(i => i.id === pendingInvoiceId);
+      if (!inv) return;
+      inv.paid = true;
+      inv.method = selectedPayMethod;
+      inv.paidDate = document.getElementById('payDate').value || todayISO;
+      saveState();
+      closePayModal();
+      render();
+    });
+
+    document.getElementById('invoiceForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const month = monthInput.value || '2026-12';
+      state.invoices.unshift({
+        id: 'inv-' + Date.now(),
+        month,
+        supplier: document.getElementById('invSupplier').value.trim(),
+        number: document.getElementById('invNumber').value.trim(),
+        amount: Number(document.getElementById('invAmount').value),
+        paid: false,
+        method: null,
+        paidDate: null
+      });
+      e.target.reset();
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('expType');
+        input.value = btn.dataset.preset;
+        input.focus();
+      });
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const dateVal = document.getElementById('expDate').value || todayISO;
+      const month = dateVal.slice(0, 7);
+      state.expenses.unshift({
+        id: 'exp-' + Date.now(),
+        month,
+        type: document.getElementById('expType').value.trim(),
+        amount: Number(document.getElementById('expAmount').value),
+        method: document.getElementById('expMethod').value,
+        date: dateVal,
+        note: document.getElementById('expNote').value.trim()
+      });
+      const prevTab = 'expenses';
+      state.settings.activeTab = prevTab;
+      monthInput.value = month;
+      e.target.reset();
+      document.getElementById('expDate').value = todayISO;
+      saveState();
+      render();
+    });
+
+    document.getElementById('tabInvoices').addEventListener('click', () => setActiveTab('invoices'));
+    document.getElementById('tabExpenses').addEventListener('click', () => setActiveTab('expenses'));
+    monthInput.addEventListener('change', render);
+
+    document.getElementById('toggleDeductInvoices').addEventListener('change', e => {
+      state.settings.deductInvoices = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.getElementById('toggleDeductExpenses').addEventListener('change', e => {
+      state.settings.deductExpenses = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      state = structuredClone(DEMO_DATA);
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      state = { income: {}, invoices: [], expenses: [], settings: { deductInvoices: true, deductExpenses: true, activeTab: state.settings.activeTab || 'invoices' } };
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
